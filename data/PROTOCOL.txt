@@ -1,0 +1,10 @@
+Held-out run, fixed on 2026-12-08T05:22Z before any held-out trial was run.
+
+Parameters (chosen from the pilot files pilot_a090_L48_part*.csv, key pilot-2026-12-08):
+  alpha = 9/10, L = 48, tile side B = 8 grid units (1/128), band width sigma = 4 grid units (1/256),
+  KMAX = 384 bands (cap 1.5).
+Key: heldout-2026-12-08.  Trials t = 0,...,999 (all of them are reported; none is discarded).
+Inputs: SHA-256 counter-mode stream (code/bits.py), 1,253,376 bits per trial.
+Test: one-sided, H0: P(good) <= 0.8639; two-sided 99% Clopper-Pearson interval also reported.
+Command: python3 code/run_trials.py heldout-2026-12-08 0 500 48 8 4 384 9 10 data/heldout_a090_L48_part1.csv
+         python3 code/run_trials.py heldout-2026-12-08 500 1000 48 8 4 384 9 10 data/heldout_a090_L48_part2.csv

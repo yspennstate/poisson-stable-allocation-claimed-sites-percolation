@@ -1,0 +1,33 @@
+# key=xcheck L=2 B=32 sigma=16 kmax=96 alpha=9/10 trials 0..5; R line = good long crossS crossT
+trial 0: identical (5 centers; R 0 0 0 0)
+trial 1: identical (9 centers; R 0 0 0 0)
+trial 2: identical (10 centers; R 0 0 0 1)
+trial 3: identical (6 centers; R 0 0 0 0)
+trial 4: identical (5 centers; R 0 0 0 0)
+trial 5: identical (5 centers; R 0 0 0 0)
+# key=xcheck L=3 B=32 sigma=16 kmax=96 alpha=9/10 trials 0..4; R line = good long crossS crossT
+trial 0: identical (12 centers; R 0 0 1 0)
+trial 1: identical (18 centers; R 0 0 0 0)
+trial 2: identical (18 centers; R 0 0 0 1)
+trial 3: identical (16 centers; R 0 0 0 0)
+trial 4: identical (16 centers; R 0 0 1 0)
+# key=xcheck L=4 B=32 sigma=16 kmax=96 alpha=9/10 trials 0..4; R line = good long crossS crossT
+trial 0: identical (23 centers; R 0 0 0 0)
+trial 1: identical (33 centers; R 0 0 0 0)
+trial 2: identical (32 centers; R 0 0 1 0)
+trial 3: identical (33 centers; R 0 0 1 0)
+trial 4: identical (34 centers; R 1 1 1 1)
+# key=xcheck-accept L=2 B=8 sigma=4 kmax=384 alpha=9/10 trials 18..18; R line = good long crossS crossT
+trial 18: identical (11 centers; R 1 1 1 1)
+# key=xcheck-accept L=3 B=8 sigma=4 kmax=384 alpha=9/10 trials 0..1; R line = good long crossS crossT
+trial 0: identical (21 centers; R 1 1 1 1)
+trial 1: identical (16 centers; R 0 0 0 0)
+# key=xcheck-accept L=4 B=8 sigma=4 kmax=384 alpha=9/10 trials 0..5; R line = good long crossS crossT
+trial 0: identical (38 centers; R 1 1 1 1)
+trial 1: identical (37 centers; R 0 1 0 1)
+trial 2: identical (29 centers; R 0 0 1 0)
+trial 3: identical (31 centers; R 0 0 1 0)
+trial 4: identical (34 centers; R 0 0 0 1)
+trial 5: identical (35 centers; R 1 1 1 1)
+# key=xcheck-accept L=4 B=8 sigma=4 kmax=384 alpha=9/10 trials 13..13; R line = good long crossS crossT
+trial 13: identical (42 centers; R 1 1 1 1)

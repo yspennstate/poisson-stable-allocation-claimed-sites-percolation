@@ -1,0 +1,20 @@
+L=3 trial=0 key=fcheck
+SUMMARY n=17 sated=17 max(h-R_pix)=-0.0073 violations(>0.01)=0
+L=3 trial=1 key=fcheck
+SUMMARY n=20 sated=20 max(h-R_pix)=-0.0078 violations(>0.01)=0
+L=3 trial=2 key=fcheck
+SUMMARY n=21 sated=21 max(h-R_pix)=-0.0092 violations(>0.01)=0
+L=3 trial=3 key=fcheck
+SUMMARY n=22 sated=22 max(h-R_pix)=-0.0078 violations(>0.01)=0
+L=3 trial=4 key=fcheck
+SUMMARY n=16 sated=16 max(h-R_pix)=-0.0079 violations(>0.01)=0
+L=4 trial=0 key=fcheck
+SUMMARY n=30 sated=30 max(h-R_pix)=-0.0073 violations(>0.01)=0
+L=4 trial=1 key=fcheck
+SUMMARY n=28 sated=28 max(h-R_pix)=-0.0078 violations(>0.01)=0
+L=4 trial=2 key=fcheck
+SUMMARY n=29 sated=29 max(h-R_pix)=-0.0079 violations(>0.01)=0
+L=4 trial=3 key=fcheck
+SUMMARY n=41 sated=41 max(h-R_pix)=-0.0078 violations(>0.01)=0
+L=4 trial=4 key=fcheck
+SUMMARY n=28 sated=28 max(h-R_pix)=-0.0079 violations(>0.01)=0

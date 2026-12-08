@@ -1,0 +1,3 @@
+data/pilot_a090_L48_part1.csv,data/pilot_a090_L48_part2.csv k=196 n=200 estimate=0.9800 99%CP=[0.9384, 0.9966] P(X>=k | p=0.8639)=8.929e-09
+data/pilot_a085_L48_part1.csv,data/pilot_a085_L48_part2.csv k=78 n=100 estimate=0.7800 99%CP=[0.6563, 0.8761] P(X>=k | p=0.8639)=9.926e-01
+data/heldout_a090_L48_part1.csv,data/heldout_a090_L48_part2.csv k=973 n=1000 estimate=0.9730 99%CP=[0.9569, 0.9844] P(X>=k | p=0.8639)=4.849e-33

@@ -1,0 +1,393 @@
+\documentclass[11pt]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{microtype}
+\usepackage{hyperref}
+\usepackage{xurl}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Pb}{\mathbb{P}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Leb}{\mathcal{L}}
+\newcommand{\C}{\mathcal{C}}
+
+\title[Claimed sites in the planar Poisson stable allocation]{Percolation of claimed sites in the planar Poisson stable allocation: a finite criterion and Monte Carlo evidence at appetite 0.9}
+
+\author{Yitzchak Shmalo}
+\address{Einstein Institute of Mathematics and the Rachel and Selim Benin School of Computer Science and Engineering, The Hebrew University of Jerusalem, Jerusalem, Israel. Work done while in research partnership with Axia (BRAG Research Partnership).}
+\email{yitzchak.shmalo@mail.huji.ac.il}
+
+\begin{document}
+
+\begin{abstract}
+Consider the stable allocation of Lebesgue measure to a unit-intensity Poisson process with appetite $\alpha<1$, introduced by Hoffman, Holroyd and Peres, and let $\C$ be the closure of the set of claimed sites. Freire, Popov and Vachkovskaia showed that $\C$ does not percolate for small $\alpha$ in every dimension $d\ge2$ and percolates for some $\alpha<1$ when $d$ is large; whether $\alpha_p(2)<1$ in the plane is open, and so is the absence of an unbounded vacant component for $\alpha$ close to $1$. We prove two results. In every dimension, almost surely every compact set is covered, at some appetite below one, by finitely many balls whose radii are the reaches of a finite stable allocation; in particular $\Pb(K\subset\C)\to1$ as $\alpha\uparrow1$ for each compact $K$. In the plane, following the method of Balister, Bollob\'as and Walters, we give a finite criterion: a fully specified predicate on $1{,}253{,}376$ input bits, evaluated with integer arithmetic only, such that if it accepts at least $86.39\%$ of all inputs, then for every $\alpha\in[0.9,1)$ the set $\C$ almost surely has an unbounded connected subset, every component of the vacant set $\R^2\setminus\C$ is bounded, and the vacant component of the origin has exponentially decaying diameter. We have not verified the criterion exactly. In 1000 held-out Monte Carlo trials the predicate accepted 973 inputs; a two-sided 99\% Clopper--Pearson interval for the acceptance fraction is $[0.9569,0.9844]$, entirely above $0.8639$. This is evidence, not a proof that $\alpha_p(2)<1$. The programs and data are released with the paper.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Let $\Xi$ be a discrete set of \emph{centers} in $\R^d$ and $\alpha\in(0,\infty)$ an \emph{appetite}. Hoffman, Holroyd and Peres~\cite{HHP06} defined an allocation as a measurable map $\psi:\R^d\to\Xi\cup\{\infty,\Delta\}$ with $\Leb[\psi^{-1}(\Delta)]=0$ and $\Leb[\psi^{-1}(\xi)]\le\alpha$ for all $\xi$; a center is \emph{sated} if its territory $\psi^{-1}(\xi)$ has measure $\alpha$, and a site $x$ is \emph{claimed} if $\psi(x)\in\Xi$ and \emph{unclaimed} if $\psi(x)=\infty$. For $\psi(x)\notin\{\xi,\Delta\}$, the site $x$ \emph{desires} $\xi$ if $|x-\xi|<|x-\psi(x)|$ or $x$ is unclaimed, and $\xi$ \emph{covets} $x$ if $|x-\xi|<|x'-\xi|$ for some $x'\in\psi^{-1}(\xi)$ or $\xi$ is unsated; $\psi$ is \emph{stable} if no site desires a center that covets it. A stable allocation exists for every discrete $\Xi$, namely the site-optimal Gale--Shapley allocation~\cite[Theorem~1]{HHP06}; it is a.e.\ unique when $\Xi$ is finite (a special case of~\cite[Theorem~2]{HHP06}, since finite graphs are recurrent) and, almost surely, when $\Xi$ is a translation-invariant point process~\cite[Theorem~3]{HHP06}. For a unit-intensity Poisson process, all centers are sated and an infinite volume of sites is unclaimed when $\alpha<1$, while a.e.\ site is claimed when $\alpha=1$~\cite[Theorem~4]{HHP06}, and all territories are bounded~\cite[Theorem~5(i)]{HHP06}.
+
+Freire, Popov and Vachkovskaia~\cite{FPV07} studied the closure $\C$ of the claimed set $\psi^{-1}(\Xi)$ and called its complement the vacant set. With $\alpha_p(d)$ the supremum of the appetites at which the origin a.s.\ does not belong to an unbounded connected subset of $\C$, they proved that $\alpha_p(d)>0$ and that the vacant set percolates for small $\alpha$, for every $d\ge2$~\cite[Theorem~1.1]{FPV07}, and that $\limsup_{d\to\infty}\alpha_p(d)2^d\le1$~\cite[Theorem~1.2]{FPV07}; the second by comparing $\C$ with the Boolean model of balls of volume $\alpha$ around the centers, the first by a multiscale argument. They wrote that simulations suggest $\alpha_p(2)$ is around $0.7$ and that proving $\alpha_p(2)<1$ is still an open problem~\cite[p.~6 of arXiv v3]{FPV07}. The questions go back to Hoffman, Holroyd and Peres~\cite[Open problem~(iii)]{HHP06}: does the unclaimed set fail to have an infinite component for $\alpha<1$ close to $1$, and the same for the claimed set. Later work on percolation in this model concerns small appetites: Gou\'er\'e proved that for small $\alpha$ all moments of the diameter of the component of $\C$ containing the origin are finite~\cite[Theorem~1.10]{Gou09}, and D\'iaz-Pach\'on proved absence of percolation for small $\alpha$ when the appetites are random~\cite{DP13}. The tail bounds of~\cite{HHP09} concern the allocation distance. Both $\alpha_p(2)<1$ and the absence of vacant percolation in the plane for $\alpha$ near $1$ remain open.
+
+The planar part of this paper follows Balister, Bollob\'as and Walters~\cite{BBW05}, who reduced percolation questions for Gilbert's disc model to a finite event on a rectangle made of two squares, proved that a $1$-dependent bond model on $\Z^2$ whose bonds are open with probability at least $0.8639$ percolates~\cite[Theorem~2]{BBW05}, and estimated the probability of the finite event by Monte Carlo, stating their bounds ``with 99.99\% confidence''. Their Lemma~4 and Theorem~5 are the template for the vacant set here. Balister, Johnston, Savery and Scott~\cite{BJSS25} later observed that the assertion about the origin in~\cite[Theorem~2]{BBW05} does not follow from the proof given there; they proved it for marginals at least $0.8459$~\cite[Theorem~5.2]{BJSS25} and showed that marginals at least $0.8457$ already give percolation and open circuits around every bounded set~\cite[Theorem~1.3 and Corollary~5.1]{BJSS25}.
+
+\begin{proposition}\label{prop:cover}
+Let $d\ge1$, let $\Xi$ be a Poisson process of unit intensity on $\R^d$, put $\alpha_n=1-1/n$ and $F_n=\Xi\cap B(0,n)$, and let $R^n_i$ be the reach (Section~\ref{sec:prelim}) of $i\in F_n$ in the site-optimal stable allocation of the finite set $F_n$ with appetite $\alpha_n$. Almost surely, for every compact $K\subset\R^d$ there is $n$ with
+\[
+K\subset\bigcup_{i\in F_n}B(i,R^n_i)\subset\C
+\]
+for every appetite $\alpha\ge\alpha_n$ and every stable allocation of $\Xi$ with appetite $\alpha$ that agrees a.e.\ with the site-optimal one. In particular $\Pb(K\subset\C)\to1$ as $\alpha\uparrow1$, for each compact $K$.
+\end{proposition}
+
+The window $B(0,n)$ in Proposition~\ref{prop:cover} is random, and the proof gives no bound on it. This is why the proposition does not imply percolation: the finite criterion needs events that depend on a fixed bounded window.
+
+\begin{theorem}\label{thm:criterion}
+Let $\Phi:\{0,1\}^N\to\{0,1\}$, $N=1{,}253{,}376$, be the predicate of Section~\ref{sec:predicate} with $\alpha=9/10$, $L=48$, tile side $1/128$, band width $1/256$ and $384$ bands, and let $K_\Phi$ be the number of inputs it accepts. If $10000\,K_\Phi\ge8639\cdot2^N$, then for every $\alpha\in[0.9,1)$, almost surely:
+\begin{enumerate}
+\item $\C$ contains an unbounded connected open set; in particular $\alpha_p(2)\le0.9$;
+\item every connected component of $\R^2\setminus\C$ is bounded;
+\item there are $c,c'>0$ with $\Pb(\text{the component of }\R^2\setminus\C\text{ containing the origin has diameter}\ge r)\le c'e^{-cr}$ for all $r>0$.
+\end{enumerate}
+\end{theorem}
+
+Theorem~\ref{thm:criterion} is the case of a general reduction, Theorem~\ref{thm:bbw}, in which the predicate may be any event with the properties listed in Section~\ref{sec:bbw}. The predicate is evaluated with integer comparisons only, and its input is $272$ independent uniform bits per unit square; the coupling with the Poisson process (Lemma~\ref{lem:coupling}) is exact, so the acceptance probability equals $K_\Phi/2^N$. Section~\ref{sec:numerics} estimates it: $973$ of $1000$ held-out inputs were accepted, a two-sided $99\%$ Clopper--Pearson interval for $K_\Phi/2^N$ is $[0.9569,0.9844]$, and the probability of at least $973$ acceptances if $K_\Phi/2^N\le0.8639$ is at most $4.85\cdot10^{-33}$. These statements concern a pseudo-random sample and are not proofs.
+
+\emph{What is new.} The model, the threshold $\alpha_p(d)$, the small-appetite results and the high-dimensional bound are due to Hoffman, Holroyd and Peres~\cite{HHP06} and to Freire, Popov and Vachkovskaia~\cite{FPV07}, and the reduction from a $1$-dependent bond model with marginals at least $0.8639$ to percolation, with the circuit argument for the complement, is due to Balister, Bollob\'as and Walters~\cite{BBW05}. New here are: the compact-coverage statement of Proposition~\ref{prop:cover}, which is an easy consequence of results of~\cite{HHP06} but which we have not found stated; the local certification of lower bounds on reaches (Lemma~\ref{lem:exclusion}), valid for every configuration outside a window, together with a proof, for finite sets of centers, that its exact limit is the stable allocation (Proposition~\ref{prop:exact}; a rigorous form of the informal description in~\cite[Remarks~(iii)]{HHP06}); the application of the method of~\cite{BBW05} to the stable allocation, including the vacant set, with the $3\times3$ renormalization written out for circuits (Lemma~\ref{lem:renorm}); an integer predicate with an exact dyadic coupling to the Poisson process; and Monte Carlo evidence that the planar large-appetite questions of~\cite[Open problem~(iii)]{HHP06} have the expected answers for $\alpha\ge0.9$. The inequality $\alpha_p(2)<1$ remains unproved.
+
+\section{Reaches and the exclusion lemma}\label{sec:prelim}
+
+For a stable allocation $\psi$ of a discrete set $\Xi$ with appetite $\alpha$, let $\gamma_\xi(r)=\Leb[\psi^{-1}(\xi)\cap B(\xi,r)]$ as in~\cite[Section~4]{HHP06}, where $B(x,r)$ is the open ball, and define the \emph{reach}
+\[
+R_\xi=R_\xi(\psi)=\sup\{r\ge0:\gamma_\xi(r)<\alpha\}\in(0,\infty].
+\]
+If $\xi$ is unsated then $R_\xi=\infty$. If $\xi$ is sated then $R_\xi$ is the essential supremum of $|x-\xi|$ over the territory, the radius $R(\xi)$ of~\cite[Section~8]{HHP06}: when $\gamma_\xi(r)<\alpha$ the territory has positive measure outside $B(\xi,r)$, hence (spheres being null) at distance greater than $r$. In both cases
+\begin{equation}\label{eq:strict}
+\gamma_\xi(r)<\alpha\implies R_\xi>r .
+\end{equation}
+The reaches depend only on the a.e.\ class of $\psi$. Put $\C_0(\psi)=\bigcup_{\xi\in\Xi}B(\xi,R_\xi)$ and let $\C(\psi)$ be the closure of $\psi^{-1}(\Xi)$. Let $W$ denote the null set of sites equidistant from two centers.
+
+\begin{lemma}\label{lem:ball}
+Let $\psi$ be a stable allocation of a discrete $\Xi$.
+\begin{enumerate}
+\item If $|x-\xi|<R_\xi$ and $\psi(x)\ne\Delta$, then $x$ is claimed and $|x-\psi(x)|\le|x-\xi|$. Hence $\C_0(\psi)\subset\C(\psi)$.
+\item There is a null set $N_\psi$ such that for $x\notin N_\psi$: if no center $\xi$ has $|x-\xi|<R_\xi$, then $x$ is unclaimed; otherwise $\psi(x)$ is the nearest such center.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) If $\psi(x)=\xi$ there is nothing to show. Otherwise $\xi$ covets $x$: either it is unsated, or its territory has sites farther from $\xi$ than $x$, because $|x-\xi|$ is below the essential supremum. By stability $x$ does not desire $\xi$, so $x$ is claimed and $|x-\psi(x)|\le|x-\xi|$. The claimed sites therefore fill $B(\xi,R_\xi)$ up to the null set $\psi^{-1}(\Delta)$, so they are dense in it and $B(\xi,R_\xi)\subset\C(\psi)$.
+
+(2) Let $N_\psi$ be the union of $\psi^{-1}(\Delta)$, $W$, the spheres $\partial B(\xi,R_\xi)$ and the null sets $\{x\in\psi^{-1}(\xi):|x-\xi|>R_\xi\}$, over the countably many centers. If $x\notin N_\psi$ is claimed by $\xi$, then $|x-\xi|<R_\xi$, and by (1) no center $\eta$ with $|x-\eta|<R_\eta$ is strictly closer to $x$; as $x\notin W$, $\xi$ is the unique nearest such center. If no such center exists, $x$ cannot be claimed.
+\end{proof}
+
+The next lemma is a direct consequence of~\cite[Propositions~21(ii) and~22(ii)]{HHP06}.
+
+\begin{lemma}\label{lem:mono}
+Let $\Xi_1\subset\Xi_2$ be discrete, $\alpha_1\le\alpha_2$, and let $\psi_k$ be the site-optimal Gale--Shapley allocation of $\Xi_k$ with appetite $\alpha_k$. Then $R_\xi(\psi_1)\le R_\xi(\psi_2)$ for every $\xi\in\Xi_1$. In particular $\C_0(\psi_1)\subset\C_0(\psi_2)$.
+\end{lemma}
+
+\begin{proof}
+Let $\psi'$ be the site-optimal allocation of $\Xi_1$ with appetite $\alpha_2$. By~\cite[Proposition~22(ii)]{HHP06}, $\alpha_1-\gamma_\xi(\psi_1,r)\le\alpha_2-\gamma_\xi(\psi',r)$, so $\gamma_\xi(\psi_1,r)<\alpha_1$ implies $\gamma_\xi(\psi',r)<\alpha_2$, and $R_\xi(\psi_1)\le R_\xi(\psi')$. By~\cite[Proposition~21(ii)]{HHP06}, $\gamma_\xi(\psi',r)\ge\gamma_\xi(\psi_2,r)$, so $R_\xi(\psi')\le R_\xi(\psi_2)$.
+\end{proof}
+
+For a Poisson process and fixed $\alpha$, almost surely every stable allocation agrees a.e.\ with the site-optimal one~\cite[Theorem~3]{HHP06}, so $\C_0$ is a.s.\ the same set for all of them and $\C_0\subset\C$ for each. Lemma~\ref{lem:mono} with $\Xi_1=\Xi_2$ shows that $\C_0$, computed from the site-optimal allocations, increases with $\alpha$ for every realization; cf.~\cite[Section~1]{FPV07}. We use $\C_0$ throughout: all lower bounds on $\C$ below are lower bounds on $\C_0$, and they hold for every stable version, whatever its values on null sets.
+
+The following lemma is the source of locality. It bounds the reach of a center from below using only some of the other centers and lower bounds on their reaches; the remaining centers can only push the reach further out.
+
+\begin{lemma}[Exclusion]\label{lem:exclusion}
+Let $\psi$ be a stable allocation of a discrete set $\Xi$ with appetite $\alpha$, let $i\in\Xi$, let $J\subset\Xi\setminus\{i\}$, and let $0\le\ell_j\le R_j(\psi)$ for $j\in J$. Put
+\[
+E=\bigcup_{j\in J}\{x:|x-j|<|x-i|,\ |x-j|<\ell_j\}.
+\]
+If $\Leb[B(i,r)\setminus E]<\alpha$, then $R_i(\psi)>r$. In particular $R_i(\psi)\ge(\alpha/\omega_d)^{1/d}$, where $\omega_d$ is the volume of the unit ball (this case is observed in~\cite[proof of Theorem~1.2]{FPV07}).
+\end{lemma}
+
+\begin{proof}
+For $x\in E\setminus N_\psi$ pick $j\in J$ with $|x-j|<\ell_j\le R_j$ and $|x-j|<|x-i|$. By Lemma~\ref{lem:ball}(1), $|x-\psi(x)|\le|x-j|<|x-i|$, so $\psi(x)\ne i$. Hence $\gamma_i(r)\le\Leb[B(i,r)\setminus E]<\alpha$, and~\eqref{eq:strict} gives $R_i>r$. The last statement is the case $J=\emptyset$ with $r<(\alpha/\omega_d)^{1/d}$.
+\end{proof}
+
+Iterating Lemma~\ref{lem:exclusion} from the bounds $\ell\equiv0$ gives nondecreasing lower bounds. For a finite set of centers, with the excluded regions computed exactly, the iteration converges to the true reaches. This says what the certified bounds of Section~\ref{sec:predicate} can at best achieve: the reaches of the stable allocation of the centers in the window alone. The following proposition and its proof give, for finite sets of centers, a rigorous form of the informal description of the stable allocation by simultaneously growing balls in~\cite[Remarks~(iii)]{HHP06}.
+
+\begin{proposition}\label{prop:exact}
+Let $F\subset\R^d$ be finite and $\alpha>0$. For $\rho\in[0,\infty)^F$ and $i\in F$ let $E_i(\rho)=\bigcup_{j\ne i}\{x:|x-j|<|x-i|,\ |x-j|<\rho_j\}$ and $A_i(r;\rho)=\Leb[B(i,r)\setminus E_i(\rho)]$. Define $\rho^0=0$ and $\rho^{t+1}_i=\min\{r:A_i(r;\rho^t)\ge\alpha\}$. Then $\rho^t$ increases to the vector of reaches of the stable allocation of $F$ with appetite $\alpha$.
+\end{proposition}
+
+\begin{proof}
+Let $R$ be the reaches of the (a.e.\ unique~\cite[Theorem~2]{HHP06}) stable allocation of $F$; all centers are sated, because the claimed volume is at most $\alpha|F|$, so there are unclaimed sites, and a stable allocation cannot have both unclaimed sites and unsated centers~\cite[Section~1]{HHP06}. By Lemma~\ref{lem:ball}(1) a.e.\ site of $B(i,R_i)$ is claimed, so $\omega_dR_i^d\le\alpha|F|$ and $R$ is finite. The function $A_i(\cdot\,;\rho)$ is continuous and nondecreasing, vanishes at $0$ and tends to $\infty$, so $\rho^{t+1}_i$ is well defined and $A_i(\rho^{t+1}_i;\rho^t)=\alpha$. If $\rho^t\le R$ then $A_i(r;\rho^t)<\alpha$ for $r<\rho_i^{t+1}$, and Lemma~\ref{lem:exclusion} with $J=F\setminus\{i\}$ and $\ell=\rho^t$ gives $R_i>r$; so $\rho^{t+1}\le R$. Since $E_i(\rho)$ increases with $\rho$, $\rho^{t+1}_i$ is nondecreasing in $\rho^t$, and from $\rho^0\le\rho^1$ induction gives $\rho^t\le\rho^{t+1}$. Let $h=\lim\rho^t\le R$. The integrand of $A_i(r;\rho)$ converges pointwise off the null spheres $\partial B(i,r)$ and $\partial B(j,\rho_j)$, and all sets lie in a fixed ball, so $A_i$ is jointly continuous and $A_i(h_i;h)=\alpha$.
+
+Now allocate each site $x\notin W\cup\bigcup_j\partial B(j,h_j)$ to the nearest $j$ with $|x-j|<h_j$, or leave it unclaimed if there is none, and put the value $\Delta$ on the exceptional null set. The territory of $i$ is $B(i,h_i)\setminus E_i(h)$ up to a null set, of measure $A_i(h_i;h)=\alpha$. The allocation is stable: if $\xi$ covets $x$ then $|x-\xi|<|x'-\xi|<h_\xi$ for some $x'$ in its territory, so $\xi$ is eligible at $x$ and $x$ is allocated at distance at most $|x-\xi|$. By uniqueness it agrees a.e.\ with the stable allocation, so $R_i$ is at most $h_i$, the radius of the ball containing the territory. Hence $h=R$.
+\end{proof}
+
+\section{Coverage of compact sets}\label{sec:cover}
+
+\begin{proof}[Proof of Proposition~\ref{prop:cover}]
+Write $\psi_\alpha$ for the site-optimal allocation of $\Xi$ with appetite $\alpha$ and $R_i=R_i(\psi_1)$ for the critical reaches. We use the following almost sure facts: $\Xi$ is infinite and discrete; uniqueness of the stable allocation at $\alpha=1$~\cite[Theorem~3]{HHP06}; all centers are sated at $\alpha=1$~\cite[Theorem~4(ii)]{HHP06}; all territories are bounded~\cite[Theorem~5(i)]{HHP06}, so $R_i<\infty$; and every site $z$ satisfies $|z-\xi|<R_\xi$ for some (indeed infinitely many) $\xi$. The last fact is~\cite[Theorem~6(ii)]{HHP06} in the form given by its proof: by~\cite[Lemma~30]{HHP06} and the cone argument in the proof of~\cite[Theorem~28(ii)]{HHP06}, infinitely many centers $\xi$ satisfy $|z-\xi|\le R(\xi)-4$, where $R(\xi)$ is the essential radius, that is, our $R_\xi$.
+
+\emph{Step 1.} For $n\ge2$ the finite set $F_n$ is a.e.\ uniquely allocated and all its centers are sated (proof of Proposition~\ref{prop:exact}). For $i\in F_n$ let $R^n_i$ be its reach. Lemma~\ref{lem:mono}, applied to $F_n\subset F_{n+1}\subset\Xi$ and $\alpha_n\le\alpha_{n+1}\le1$, gives $R^n_i\le R^{n+1}_i\le R_i$. Let $h_i=\lim_nR^n_i\le R_i$.
+
+\emph{Step 2.} Let $N_\infty$ be the union of $W$, the spheres $\partial B(j,h_j)$, and the null sets $N_{\psi^n}$ of Lemma~\ref{lem:ball}(2) for the allocations $\psi^n$ of $F_n$; it is null. Define $\psi^\infty(x)$ for $x\notin N_\infty$ as the nearest center $j$ with $|x-j|<h_j$, or $\infty$ if there is none, and $\psi^\infty=\Delta$ on $N_\infty$. Fix $i$. For $x\notin N_\infty$ with $|x-i|\ge R_i$, neither $\psi^n(x)=i$ nor $\psi^\infty(x)=i$ is possible, since $R^n_i\le h_i\le R_i$. For $x\in B(i,R_i)\setminus N_\infty$, the set $J_x$ of centers at distance at most $|x-i|$ from $x$ is finite. For large $n$ all of $J_x$ lies in $F_n$, and since $R^n_j\uparrow h_j$ and $|x-j|\ne h_j$, a center $j\in J_x$ satisfies $|x-j|<R^n_j$ for all large $n$ if $|x-j|<h_j$ and for no $n$ otherwise. By Lemma~\ref{lem:ball}(2) and the definition of $\psi^\infty$, both $\psi^n(x)=i$ and $\psi^\infty(x)=i$ mean that $i$ is the only center of $J_x$ that is eligible, so $\mathbf 1[\psi^n(x)=i]=\mathbf 1[\psi^\infty(x)=i]$ for large $n$. Dominated convergence on $B(i,R_i)$ gives $\Leb[(\psi^\infty)^{-1}(i)]=\lim\alpha_n=1$.
+
+\emph{Step 3.} So $\psi^\infty$ is an allocation with appetite $1$ and all centers sated. It is stable, by the argument at the end of the proof of Proposition~\ref{prop:exact}: a center coveting $x$ is eligible at $x$, and $x\notin N_\infty$ is allocated to the nearest eligible center. By~\cite[Theorem~3]{HHP06}, $\psi^\infty=\psi_1$ a.e., so the territory of $i$ lies a.e.\ in $B(i,h_i)$ and $R_i\le h_i$. Thus $R^n_i\uparrow R_i$ for every center $i$.
+
+\emph{Step 4.} The open sets $U_n=\bigcup_{i\in F_n}B(i,R^n_i)$ increase with $n$, and their union contains every ball $B(i,R_i)$, hence all of $\R^d$. A compact $K$ therefore lies in some $U_n$. For $\alpha\ge\alpha_n$, Lemma~\ref{lem:mono} with $F_n\subset\Xi$ gives $U_n\subset\C_0(\psi_\alpha)$, and $\C_0(\psi_\alpha)\subset\C(\psi)$ for every stable $\psi$ agreeing a.e.\ with $\psi_\alpha$, by Lemma~\ref{lem:ball}(1). Finally, the events $\{K\subset U_n\}$ increase to an almost sure event and each is contained in $\{K\subset\C\}$ for $\alpha\ge\alpha_n$, so $\Pb(K\subset\C)\to1$.
+\end{proof}
+
+\begin{remark}
+Proposition~\ref{prop:cover} says nothing about how large $n$ must be. In the bond construction below, a rectangle must be decided by the points in it, and coverage by balls of a random, unbounded window does not give such events. Open problem~\ref{op:window} asks for a quantitative version.
+\end{remark}
+
+\section{From a rectangle event to percolation}\label{sec:bbw}
+
+From now on $d=2$. We build the Poisson process from independent data attached to the unit squares $[a,a+1)\times[b,b+1)$, $(a,b)\in\Z^2$: for each unit square $Q$, a uniform variable $U_Q\in[0,1)$ and independent uniform points $Y_{Q,1},Y_{Q,2},\dots$ in $Q$, all independent over $Q$. With $N_Q=\#\{k\ge1:U_Q<\Pb(\mathrm{Poisson}(1)\ge k)\}$, which is Poisson$(1)$, the set $\Xi=\bigcup_Q\{Y_{Q,1},\dots,Y_{Q,N_Q}\}$ is a Poisson process of unit intensity.
+
+Fix a positive integer $L$. For $v\in\Z^2$ let $S_v=Lv+[0,L]^2$, and for a bond $e=\{v,v'\}$ of $\Z^2$ let $W_e=S_v\cup S_{v'}$, a $2L\times L$ or $L\times2L$ rectangle. Call the two sides of $W_e$ of length $L$ its short sides; the other two are its long sides. A \emph{rectangle test} at appetite $\alpha$ is a family of events $(G_e)$, one for each bond, such that
+\begin{enumerate}
+\item[(T1)] $G_e$ is determined by the data of the unit squares contained in $W_e$;
+\item[(T2)] on $G_e$ there is a path-connected set $w_e\subset W_e\cap\C_0(\psi_\alpha)$ which contains a path in $W_e$ joining its short sides and, for each of the two squares $S\subset W_e$, a path in $S$ joining the two sides of $S$ that lie on the long sides of $W_e$.
+\end{enumerate}
+Bond families without a common vertex use disjoint sets of unit squares, so by (T1) the bond process $\omega(e)=\mathbf 1_{G_e}$ is $1$-dependent in the sense of~\cite[Section~2]{BBW05}: two families of bonds with no common vertex are independent.
+
+\begin{lemma}\label{lem:meet}
+Let $e\ne e'$ be bonds with a common vertex $v$, and suppose $G_e$ and $G_{e'}$ occur. Then $w_e\cap w_{e'}\cap S_v\ne\emptyset$.
+\end{lemma}
+
+\begin{proof}
+Say $W_e$ is horizontal and $S_v=[x_0,x_0+L]\times[y_0,y_0+L]$ is its right square. The path of $w_e$ joining the short sides of $W_e$ ends on the line $x=x_0+L$; after its last visit to the line $x=x_0$ it stays in $S_v$, so it contains a path in $S_v$ from the left side of $S_v$ to its right side. If $S_v$ is the left square, use the part before the first visit to $x=x_0+L$. By (T2), $w_e$ also contains a path in $S_v$ joining its bottom and top. The same holds for $w_{e'}$, whatever its orientation. A left--right crossing of a square inside it and a top--bottom crossing inside it intersect. Taking one from $w_e$ and the other from $w_{e'}$ proves the lemma. This is the argument of~\cite[Lemma~4]{BBW05}; asking for transverse crossings of both squares makes the event symmetric, so that one argument covers straight and turning continuations.
+\end{proof}
+
+We use a standard fact about winding numbers, in the following form.
+
+\begin{lemma}\label{lem:homotopy}
+Let $c_1,\dots,c_m$ be points, indices taken mod $m$, and let $P_1,\dots,P_m$ and $Q_1,\dots,Q_m$ be closed convex sets with $[c_k,c_{k+1}]\subset P_k$ and $Q_k\subset P_{k-1}\cap P_k$, $c_k\in Q_k$. Let $a_k\in Q_k$, and let $\pi_k$ be a path from $a_k$ to $a_{k+1}$ in $P_k$. Then the closed curves $c_1c_2\cdots c_mc_1$ and $\pi_1\pi_2\cdots\pi_m$ have the same winding number around every point outside $\bigcup_kP_k$.
+\end{lemma}
+
+\begin{proof}
+Parametrize $[c_k,c_{k+1}]$ and $\pi_k$ on $[0,1]$ and interpolate linearly between them. By convexity the interpolation stays in $P_k$, and its endpoints move along $[c_k,a_k]\subset Q_k$ and $[c_{k+1},a_{k+1}]\subset Q_{k+1}$, consistently for consecutive $k$. This is a homotopy of closed curves in $\bigcup_kP_k$.
+\end{proof}
+
+The next lemma is the renormalization in the proof of~\cite[Theorem~2]{BBW05}, together with the remarks after it, for the $3\times3$ blocks. Those remarks are written out for $2\times2$ blocks, which need closing probability $q<0.1$; at $0.8639$ the $3\times3$ blocks are needed, so we give the argument. Let
+\[
+f(q)=57q^3-21q^4-11q^5-4q^6+3q^7 .
+\]
+For $k\ge0$ and $u\in\Z^2$ let $B_k(u)=3^ku+\{-\tfrac{3^k-1}2,\dots,\tfrac{3^k-1}2\}^2$, a block of $3^k\times3^k$ vertices, and $D_k(u)=3^ku+[-\tfrac{3^k}2,\tfrac{3^k}2]^2$, a square containing it; $B_{k+1}(u)$ is the union of the nine blocks $B_k(3u+s)$, $s\in\{-1,0,1\}^2$.
+
+\begin{lemma}\label{lem:renorm}
+Let $\omega$ be a $1$-dependent bond percolation on $\Z^2$ in which each bond is open with probability at least $p=1-q_0\ge0.8639$, and define $q_{k+1}=f(q_k)$. Then:
+\begin{enumerate}
+\item an infinite open cluster exists with positive probability (proof of~\cite[Theorem~2]{BBW05}); moreover the origin belongs to one with positive probability~\cite[Theorem~5.2]{BJSS25}, which applies to all $1$-dependent models with marginals at least $0.8459$;
+\item $q_k\to0$, and $q_k\le c_1e^{-c_23^k}$ with $c_1,c_2>0$ depending only on $p$;
+\item for each $k$, with probability at least $1-16q_k$ there is a closed walk of open bonds, all of whose vertices lie in the $16$ blocks $B_k(u)$ with $\max(|u_1|,|u_2|)=2$, whose polygon in $\R^2$ has winding number $1$ around every point of the open square $(-\tfrac{3^{k+1}}2,\tfrac{3^{k+1}}2)^2$. The same holds for every translate of the block structure by a vertex of $\Z^2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(2) Since $q_0\le0.1361$ and $g(q)=f(q)/q=57q^2-21q^3-11q^4-4q^5+3q^6$ is increasing on $(0,0.1361]$ with $g(0.1361)<0.99894$ (Remark~\ref{rem:exact}), we have $q_{k+1}=q_kg(q_k)\le g(q_0)q_k$, so $q_k\le g(q_0)^kq_0\to0$; moreover $f(q)\le57q^3$ on $[0,0.1361]$, so $s_k=\sqrt{57}\,q_k$ satisfies $s_{k+1}\le s_k^3$, which gives $s_{k_0+j}\le s_{k_0}^{3^j}$ once $s_{k_0}<1$.
+
+(3) Define level-$k$ bond processes $\omega_k$ on $\Z^2$ by induction, with $\omega_0\le\omega$ obtained by closing each open bond $e$ independently with probability $1-(1-q_0)/\Pb(\omega(e)=1)$, so that every bond of $\omega_0$ is closed with probability exactly $q_0$. Given $\omega_k$, $1$-dependent with every bond closed with probability exactly $q_k$, declare a bond $uu'$ of level $k+1$ open if the open bonds of $\omega_k$ with both endpoints in $\{3u+s\}\cup\{3u'+s\}$, $s\in\{-1,0,1\}^2$, have a connected component containing at least $5$ of the $9$ vertices $3u+s$ and at least $5$ of the $9$ vertices $3u'+s$. Families of level-$(k+1)$ bonds without a common vertex depend on families of level-$k$ bonds without a common vertex, so the new process is $1$-dependent; by the computation of~\cite[proof of Theorem~2 and Figure~2]{BBW05} each of its bonds is closed with probability at most $f(q_k)=q_{k+1}$. Closing open bonds independently once more, as above, gives $\omega_{k+1}$ with closing probability exactly $q_{k+1}$. This step only removes open bonds, so the conclusions below, which are monotone, transfer to $\omega$.
+
+If the $16$ bonds of level $k$ around the boundary of $\{-2,\dots,2\}^2$ are open, which fails with probability at most $16q_k$, they form a closed walk $\gamma_k$ of level $k$. Given a closed walk of open level-$(j+1)$ bonds $u_1u_2,\dots,u_mu_1$, two consecutive bonds $u_{t-1}u_t$ and $u_tu_{t+1}$ have components containing at least $5$ of the $9$ children of $u_t$ each, so they share a level-$j$ vertex $a_t$; joining $a_t$ to $a_{t+1}$ inside the component of $u_tu_{t+1}$ gives a closed walk of open level-$j$ bonds. Embed the vertices of level $j$ at the points $3^ju\in\R^2$. Lemma~\ref{lem:homotopy}, with $P_t=D_{j+1}(u_t)\cup D_{j+1}(u_{t+1})$ (a rectangle), $Q_t=D_{j+1}(u_t)$ and $c_t=3^{j+1}u_t$, shows that the new walk has the same winding number as the old one around every point outside the union of the $P_t$, and its vertices lie in the blocks of the old one. Descending from level $k$ to level $0$, all walks stay in the union of the $16$ squares $D_k(u)$, $\max(|u_1|,|u_2|)=2$, whose complement contains the open square in the statement; the polygon of $\gamma_k$ has winding number $1$ around each point of it. The argument uses only $1$-dependence and the bound on the marginals, so it applies equally to the block structure translated by any vertex of $\Z^2$.
+\end{proof}
+
+\begin{theorem}\label{thm:bbw}
+Let $(G_e)$ be a rectangle test at appetite $\alpha$ with $\Pb(G_e)\ge0.8639$ for every bond $e$. Then for every $\alpha'\in[\alpha,1)$ the three conclusions of Theorem~\ref{thm:criterion} hold for the appetite $\alpha'$, with $c$ depending on $L$ and on $\inf_e\Pb(G_e)$.
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:mono}, $\C_0(\psi_\alpha)\subset\C_0(\psi_{\alpha'})$, and $\C_0\subset\C$; so it suffices to prove the statements for $\C_0=\C_0(\psi_\alpha)$ in place of $\C$.
+
+(1) By Lemma~\ref{lem:renorm}(1) the bond process has an infinite open cluster with positive probability. Changing the data of finitely many unit squares changes finitely many bonds, which neither creates nor destroys the existence of an infinite open cluster; by Kolmogorov's zero--one law for the independent unit-square data, an infinite open cluster exists almost surely. For a bond $e$ of it, the connected set $w_e$ lies in one component of the open set $\C_0$. By Lemma~\ref{lem:meet}, $w_e$ and $w_{e'}$ meet when $e$ and $e'$ share a vertex, so all $w_e$ with $e$ in the cluster lie in the same component of $\C_0$, a connected open set which is unbounded since it meets infinitely many squares $S_v$. The law of $\C_0$ is translation invariant, so some, hence every, fixed point lies in an unbounded connected open subset of $\C_0$ with positive probability, and $\alpha_p(2)\le\alpha$.
+
+(2), (3) Let $z\in\R^2$, let $v_0$ be a vertex with $z\in S_{v_0}$, and apply Lemma~\ref{lem:renorm}(3) with the block structure centred at $v_0$. With probability at least $1-16q_k$ there is a closed walk $e_1,\dots,e_m$ of bonds in $\{G_e\}$, all inside the $16$ perimeter blocks, whose polygon winds once around the points of the central $3\times3$ blocks. Map vertex $v$ to the centre $c_v$ of $S_v$; this is an affine image, so the winding number around $z$, which lies in $S_{v_0}$, is $1$. By Lemma~\ref{lem:meet} choose $a_t\in w_{e_{t-1}}\cap w_{e_t}\cap S_{v_t}$, where $v_t$ is the common vertex of $e_{t-1}$ and $e_t$ (if $e_{t-1}=e_t$, any $a_t\in w_{e_t}\cap S_{v_t}$, which is nonempty by (T2)), and a path $\pi_t$ from $a_t$ to $a_{t+1}$ in $w_{e_t}\subset W_{e_t}$. Lemma~\ref{lem:homotopy} with $P_t=W_{e_t}$ and $Q_t=S_{v_t}$ shows that the closed curve $\pi_1\cdots\pi_m\subset\C_0$ winds once around $z$, since $z$ lies in no $W_{e_t}$. The component of $z$ in $\R^2\setminus\C_0$, if $z\notin\C_0$, does not meet this curve, so it lies in the bounded set where the winding number is $1$, within distance $4\cdot3^kL+3L$ of $z$. Since $q_k\to0$, almost surely for every vertex $v_0$ such a curve exists for some $k$, and it winds once around every point of $S_{v_0}$. Hence almost surely every point of $\R^2\setminus\C_0$ lies in a bounded component of $\R^2\setminus\C_0$. Since $\R^2\setminus\C\subset\R^2\setminus\C_0$, every component of $\R^2\setminus\C$ is bounded, which proves (2). For (3), take $z=0$ and the largest $k$ with $8\cdot3^kL+6L<r$, and use Lemma~\ref{lem:renorm}(2).
+\end{proof}
+
+\section{The finite predicate}\label{sec:predicate}
+
+We now define the predicate $\Phi$ for a horizontal rectangle and show that it gives a rectangle test. Lengths are measured in grid units $u=1/1024$. The parameters are a positive integer $L$, a rational appetite $\alpha$, a tile side $B$ dividing $1024$, a band width $\sigma$ and a number of bands $k_{\max}$, all positive integers in grid units; Theorem~\ref{thm:criterion} uses $\alpha=9/10$, $L=48$, $B=8$, $\sigma=4$, $k_{\max}=384$, so the cap $k_{\max}\sigma$ is $1.5$ in physical units.
+
+\emph{Input.} The input is a string of $N=272\cdot2L^2$ bits, read as $2L^2$ blocks of $272$ bits, one for each unit square $[a,a+1)\times[b,b+1)$ of the rectangle $[0,2L]\times[0,L]$, ordered by $b$ and then by $a$. A block is a $32$-bit word $w$ followed by $24$ ten-bit integers $x_1,y_1,\dots,x_{12},y_{12}$, each read most significant bit first. Let
+\[
+T_k=\Big\lfloor2^{32}\Big(1-U\sum_{j<k}\frac1{j!}\Big)\Big\rfloor,\qquad U=\sum_{j=0}^{20}\frac{(-1)^j}{j!},\qquad k=1,\dots,12,
+\]
+so that
+\[
+\begin{aligned}
+(T_1,\dots,T_{6})&=(2714937127,\ 1134906958,\ 344891874,\ 81553512,\ 15718922,\ 2552004),\\
+(T_7,\dots,T_{12})&=(357518,\ 44019,\ 4832,\ 478,\ 43,\ 3).
+\end{aligned}
+\]
+The block of the unit square $(a,b)$ has $n=\#\{k\le12:w<T_k\}$ \emph{centers}; the $m$-th, $m\le n$, is known only to lie in the closed cell $[1024a+x_m,1024a+x_m+1]\times[1024b+y_m,1024b+y_m+1]$ (grid units). Write $X_i,Y_i$ for the lower-left corner of the cell of center $i$.
+
+\emph{Tiles.} A tile is a closed square $[Bp,Bp+B]\times[Bq,Bq+B]$, $p,q\in\Z$. For a center $i$ and a tile $T$ let $\underline d(i,T)$ and $\overline d(i,T)$ be the minimum and the maximum of $|x-y|$ over $x$ in the cell of $i$ and $y\in T$. Coordinatewise, $\underline d^2$ is the sum over the two coordinates of $\max(0,\ell_T-c-1,c-\ell_T-B)^2$ and $\overline d^2$ the sum of $\max(\ell_T+B-c,c+1-\ell_T)^2$, where $c$ is the cell corner and $\ell_T$ the tile corner in that coordinate; both are integers. The \emph{entry band} of $T$ for $i$ is $k_{\rm in}=\lfloor\underline d(i,T)/\sigma\rfloor=\lfloor\lfloor\sqrt{\underline d^2}\rfloor/\sigma\rfloor$ and its \emph{covering band} is $k_{\rm out}=\lceil\overline d(i,T)/\sigma\rceil=\lceil\lceil\sqrt{\overline d^2}\rceil/\sigma\rceil$, computed with exact integer square roots. All tiles with $\underline d(i,T)<k_{\max}\sigma$ for some center $i$ take part, including tiles outside the rectangle.
+
+\emph{Bands.} Every center starts active with count $0$, and every tile starts unmarked. For $k=0,1,\dots,k_{\max}-1$:
+\begin{enumerate}
+\item (count) for each center $i$ active at the start of band $k$, add to its count the number of tiles $T$ with $k_{\rm in}(i,T)=k$ that are unmarked; if then $\mathrm{count}\cdot B^2\ge\alpha\cdot1024^2$, the center \emph{stops} at $k$;
+\item (mark) if $k\le k_{\max}-2$, for each center $j$ active at the start of band $k$, mark every unmarked tile $T$ with $k_{\rm out}(j,T)=k$;
+\item centers that stopped at $k$ are inactive from band $k+1$ on.
+\end{enumerate}
+The \emph{certified radius} of $i$ is $h_i=k\sigma$ if $i$ stops at $k$, and $h_i=k_{\max}\sigma$ if it never stops. Marks made in band $k$ are first seen by the counts of band $k+1$.
+
+\emph{Crossings.} Join two centers $i,j$ if $(|X_i-X_j|+1)^2+(|Y_i-Y_j|+1)^2<(h_i+h_j)^2$. Join a center to the left side of a region $[x_0,x_1]\times[y_0,y_1]$ (in grid units) if $X_i+1-x_0<h_i$, to the right side if $x_1-X_i<h_i$, to the bottom if $Y_i+1-y_0<h_i$ and to the top if $y_1-Y_i<h_i$. The predicate $\Phi$ accepts if, using the radii $h$ computed from all centers of the rectangle,
+\begin{enumerate}
+\item the centers of the rectangle $[0,2L]\times[0,L]$ connect its left side to its right side;
+\item the centers whose unit square lies in $S=[0,L]^2$ connect the bottom of $S$ to its top;
+\item the centers whose unit square lies in $T=[L,2L]\times[0,L]$ connect the bottom of $T$ to its top.
+\end{enumerate}
+
+\emph{The rectangle test.} For a horizontal bond $e=\{v,v+(1,0)\}$, the input of $W_e=Lv+[0,2L]\times[0,L]$ is formed from the data of its unit squares by $w=\lfloor2^{32}U_Q\rfloor$ and, for $m\le12$, $x_m,y_m$ the first ten binary digits of the two coordinates of $Y_{Q,m}$ relative to the corner of $Q$; and $G_e=\{\Phi=1\}$. For a vertical bond $e=\{v,v+(0,1)\}$ we apply $\Phi$ after the rotation $(x,y)\mapsto(y,L-x)$ about $Lv$, which maps $W_e$ onto $[0,2L]\times[0,L]$, unit squares onto unit squares and grid cells onto grid cells: the unit square with relative corner $(a,b)$ goes to $(b,L-1-a)$ with the same word $w$, and the cell offsets $(x_m,y_m)$ become $(y_m,1023-x_m)$. This bijection of inputs settles the symmetry between the two orientations exactly.
+
+\begin{lemma}\label{lem:coupling}
+For every bond $e$, the input of $W_e$ is uniformly distributed on $\{0,1\}^N$, so $\Pb(G_e)=K_\Phi/2^N$. On the event that the input has $n$ centers in a unit square $Q$, these are the points $Y_{Q,1},\dots,Y_{Q,n}$ of $\Xi$, each in its cell. Moreover $\mathbb E[N_Q-n]=6\cdot2^{-32}$.
+\end{lemma}
+
+\begin{proof}
+The word $\lfloor2^{32}U_Q\rfloor$ is uniform on $32$-bit words and independent of the points; the first ten binary digits of independent uniform coordinates are independent and uniform; blocks of distinct unit squares are independent; and the rotation is a bijection of inputs. If $w<T_k$ then $U_Q<(w+1)2^{-32}\le T_k2^{-32}\le\Pb(\mathrm{Poisson}(1)\ge k)$, the last inequality because $U\ge e^{-1}$, since $U$ is a partial sum of the alternating series for $e^{-1}$ ending with a positive term. So $n\le N_Q$, and the first $n$ points of $Q$ are points of $\Xi$. Finally $2^{32}\mathbb E[N_Q-n]=2^{32}-\sum_kT_k=6$.
+\end{proof}
+
+\begin{lemma}\label{lem:valid}
+Let $\Xi'$ be any discrete set containing a point in the cell of each center of the input, one for each center, and let $\psi$ be any stable allocation of $\Xi'$ with appetite $\alpha$. Then $R_i(\psi)>h_i$ for every center $i$, where $i$ also denotes its point in $\Xi'$. Consequently, if $\Phi$ accepts, the three crossings exist as polygonal paths inside $\bigcup_iB(i,h_i)\subset\C_0(\psi)$, each in its region.
+\end{lemma}
+
+\begin{proof}
+We show by induction on $k$ that every center active at the start of band $k$ has $R_i>k\sigma$, for $0\le k\le k_{\max}$, where ``active at the start of band $k_{\max}$'' means that the center never stopped. For $k=0$ this holds since $R_i>0$. Suppose it holds up to $k$ and let $i$ be active at the start of band $k+1$, so its count after band $k$ is below $\alpha\cdot1024^2/B^2$. Consider a tile $T$ marked in some band $k'\le k$ by a center $j$; then $j$ was active at the start of band $k'$, so $\overline d(j,T)\le k'\sigma<R_j$. If moreover $k_{\rm in}(i,T)>k'$, then every $y\in T$ satisfies $|y-i|\ge\underline d(i,T)\ge(k'+1)\sigma>|y-j|$ (so $j\ne i$), and $T$ lies in the set $E$ of Lemma~\ref{lem:exclusion} with $J$ the other centers and $\ell_j=R_j$. Now every point $x$ with $|x-i|<(k+1)\sigma$ lies in a tile $T$ with $\underline d(i,T)\le|x-i|$, so $k_{\rm in}(i,T)\le k$; such a tile was either counted by $i$ in band $k_{\rm in}(i,T)$, or had been marked in a band $k'<k_{\rm in}(i,T)$ and then lies in $E$. Hence $\Leb[B(i,(k+1)\sigma)\setminus E]\le\mathrm{count}\cdot B^2<\alpha\cdot1024^2$ in grid units, and Lemma~\ref{lem:exclusion} gives $R_i>(k+1)\sigma$. A center stopping at $k$ was active at the start of band $k$, so $R_i>k\sigma=h_i$.
+
+For the crossings, the actual coordinates of two centers differ by at most $|X_i-X_j|+1$ and $|Y_i-Y_j|+1$, so joined centers satisfy $|i-j|<h_i+h_j$ and the segment $[i,j]$ lies in $B(i,h_i)\cup B(j,h_j)$. A center joined to a side is at distance less than $h_i$ from it, and its foot on the side lies on the side because the center lies in the region; the segment to the foot lies in $B(i,h_i)$. The regions are convex, so the polygonal paths lie in them. Finally $B(i,h_i)\subset B(i,R_i)\subset\C_0(\psi)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:criterion}]
+By Lemma~\ref{lem:coupling} the centers of each input are points of the Poisson process, in their cells, and $\psi_\alpha$ is a stable allocation of $\Xi$; so by Lemma~\ref{lem:valid} the events $G_e$ satisfy (T2), with $w_e$ the union of the three polygonal paths, which is path-connected because the long path crosses each square from left to right and meets its top--bottom crossing. For vertical bonds the same holds after rotation, since rotations preserve stability and reaches. (T1) holds by construction, and $\Pb(G_e)=K_\Phi/2^N\ge0.8639$ by Lemma~\ref{lem:coupling}. Theorem~\ref{thm:bbw} applies with $\alpha=9/10$.
+\end{proof}
+
+\begin{remark}\label{rem:exact}
+The integers $T_k$, the identity $2^{32}-\sum_kT_k=6$, the inequality $T_k2^{-32}\le\Pb(\mathrm{Poisson}(1)\ge k)$ (in exact rational arithmetic, using $\sum_{j\le19}(-1)^j/j!<e^{-1}<U$), the value $N=1{,}253{,}376$, the root $q^*=0.1361745$ of $f(q)=q$ (so $p^*=0.8638255$), the bound $g(0.1361)=0.998940<1$ and the monotonicity of $g$ on $(0,0.1361]$ are checked by \texttt{code/exact\_checks.py}; its output is \texttt{data/exact\_checks.txt}.
+\end{remark}
+
+\begin{remark}\label{rem:impl}
+The predicate is implemented in \texttt{code/tiles.c}, which reads inputs in the format above and prints the three crossing flags and the radii. An independent implementation written directly from the definitions, \texttt{code/tiles\_ref.py}, agrees with it on every certified radius and every flag for $16$ small rectangles with coarser tiles ($L=2,3,4$, $B=32$, $\sigma=16$, $k_{\max}=96$, $\alpha=9/10$), one of which is accepted, and for $10$ rectangles with $L=2,3,4$ and the other parameters of Theorem~\ref{thm:criterion}, five of which are accepted (\texttt{code/xcheck\_all.sh}, which calls \texttt{code/xcheck.sh}; output \texttt{data/xcheck.txt}, which records the parameters of each run). As a check of Lemma~\ref{lem:valid}, \texttt{code/finite\_check.c} computes the stable allocation of the centers of $10$ small rectangles alone ($L=3,4$, centers at the middles of their cells, appetite $0.9$) by ball growing on pixels of side $1/512$; every one of the $252$ certified radii is below the pixel reach, the smallest difference being $0.0073$ (\texttt{code/check\_finite.sh}, output \texttt{data/finite\_check.txt}). By Lemma~\ref{lem:mono} the window alone is the configuration with the smallest reaches, and by Proposition~\ref{prop:exact} exact exclusion attains them, so these reaches are the best that any certification from the rectangle alone can give.
+\end{remark}
+
+\section{Numerical evidence}\label{sec:numerics}
+
+The inputs of trial $t$ under a key $\kappa$ are the first $N$ bits of the concatenation of the SHA-256 digests of $\kappa\,\|\,t\,\|\,j$, $j=0,1,\dots$, where $t$ and $j$ are written as $8$-byte big-endian integers (\texttt{code/bits.py}). Parameters were chosen on a pilot run with the key \texttt{pilot-2026-12-08}; they were then fixed, together with the number of held-out trials and the test, before the held-out run with the key \texttt{heldout-2026-12-08} (\texttt{data/PROTOCOL.txt}). All held-out trials are reported. Each rectangle took between $1.4$ and $2.6$ seconds on one core (last column of the data files).
+
+\begin{center}
+\begin{tabular}{lrrrrr}
+run & $\alpha$ & $L$ & accepted/trials & $99\%$ interval & tail at $0.8639$\\
+\hline
+pilot & $0.90$ & $48$ & $196/200$ & $[0.9384,0.9966]$ & $8.9\cdot10^{-9}$\\
+pilot & $0.85$ & $48$ & $78/100$ & $[0.6563,0.8761]$ & $0.99$\\
+held-out & $0.90$ & $48$ & $973/1000$ & $[0.9569,0.9844]$ & $4.85\cdot10^{-33}$
+\end{tabular}
+\end{center}
+
+\begin{remark}\label{rem:table}
+The rows of the table are produced by \texttt{code/run\_trials.py}, which feeds the inputs to \texttt{code/tiles}; the per-trial results (acceptance, the three flags, the number of centers, the sum and minimum of the certified radii and the number of centers that reached the cap) are in \texttt{data/pilot\_*.csv} and \texttt{data/heldout\_a090\_L48\_part*.csv}. The intervals are two-sided $99\%$ Clopper--Pearson intervals~\cite{CP34} and the last column is the exact binomial tail $\Pb(X\ge k)$ for $X\sim\mathrm{Binomial}(n,0.8639)$, with $k$ accepted out of $n$ trials, both computed by \texttt{code/stats.py} in rational arithmetic; its output is \texttt{data/stats.txt}. Any single trial can be recomputed from its key and index.
+\end{remark}
+
+Under the assumption that the SHA-256 stream behaves like independent uniform bits for this purpose, the held-out count is a $\mathrm{Binomial}(1000,K_\Phi/2^N)$ sample, and the hypothesis $K_\Phi/2^N\le0.8639$ is rejected at any reasonable level. Together with Theorem~\ref{thm:criterion}: with $99\%$ confidence, the claimed set percolates and the vacant set has no unbounded component for every $\alpha\in[0.9,1)$. This is the kind of evidence used in~\cite{BBW05}, who state their bounds with $99.99\%$ confidence; the one-sided tail $4.85\cdot10^{-33}$ is far below that level. It is not a proof. The pilot at $\alpha=0.85$ shows that the same predicate at $L=48$ does not reach the threshold there: of its $100$ rectangles, $87$ had the long crossing and $95$ and $91$ the two transverse crossings.
+
+
+\section*{Open problems}
+
+\begin{enumerate}
+\item\label{op:exact} \emph{Prove $\alpha_p(2)<1$ and the absence of an unbounded vacant component for some $\alpha<1$ in the plane.} The proof of Theorem~\ref{thm:criterion} stops at the inequality $10000K_\Phi\ge8639\cdot2^N$ with $N=1{,}253{,}376$, which we only estimate. Exhaustive counting is out of reach, and we know no structure of the accepted set, such as a decomposition into few cylinder sets or a monotone coupling with a computable event, that would give a rigorous lower bound on $K_\Phi$. By~\cite[Theorem~1.3 and Corollary~5.1]{BJSS25}, the same argument gives parts (1) and (2) of Theorem~\ref{thm:criterion} already under $10000K_\Phi\ge8457\cdot2^N$; part (3) would need their renormalization written with a rate. Both statements remain open, as the literature search above indicates.
+
+\item\label{op:window} \emph{A quantitative coverage theorem.} For a cube $Q_L=[0,L]^d$ and $M\ge0$ let $\varepsilon_L(M)$ be the probability that $Q_L$ is not covered by the balls $B(i,R_i)$, where $R_i$ are the reaches of the stable allocation, with appetite $1$, of $\Xi\cap(Q_L+[-M,M]^d)$ alone. Proposition~\ref{prop:cover} and Lemma~\ref{lem:mono} give $\varepsilon_L(M)\to0$ as $M\to\infty$, but the proof (Step~4, compactness) gives no rate. Does $\varepsilon_L(M)$ tend to $0$ fast enough, for some $L$, that the field of covered cubes, which is $(\lfloor 2M/L\rfloor+1)$-dependent, dominates, in the sense of Liggett, Schonmann and Stacey~\cite{LSS97}, a product measure whose density $\rho$ satisfies $1-\rho<p_c^*$, where $p_c^*$ is the critical probability of $*$-connected site percolation on $\Z^d$? Since the reaches of a finite configuration increase to their values at appetite $1$ as $\alpha\uparrow1$ (by the argument of Steps~2--3), standard arguments would then give both large-appetite statements of~\cite[Open problem~(iii)]{HHP06} for some $\alpha<1$, in every dimension. The difficulty is that at $\alpha=1$ the allocation distances have heavy tails~\cite[Theorem~7]{HHP06}, so boundary effects may propagate far into the window.
+
+\item\label{op:vacant3} \emph{The vacant set in dimension $d\ge3$.} Is there $\alpha<1$ for which $\R^d\setminus\C$ has no unbounded component? In Theorem~\ref{thm:bbw} the vacant part rests on closed curves winding around a point (Lemma~\ref{lem:homotopy}), which is planar; in $d\ge3$ one needs closed surfaces of covered blocks, and a $1$-dependent criterion for them with a usable threshold. The comparison of~\cite{FPV07} with the Boolean model is of little use here, because the vacant set of the Boolean model with balls of volume $\alpha<1$ has density $e^{-\alpha}>e^{-1}$.
+
+\item\label{op:claimed3} \emph{Claimed percolation in low dimensions.} Is $\alpha_p(d)<1$ for every $d\ge3$? Freire, Popov and Vachkovskaia proved it for $d$ large~\cite[Theorem~1.2]{FPV07}. The claimed half of Theorem~\ref{thm:bbw} needs only paths, so it can be run on a two-dimensional layer of boxes in $\R^d$ with certified radii computed in $\R^d$. Lemma~\ref{lem:meet} is planar, however, since two crossings of a box need not meet when $d\ge3$; one would use instead the event of~\cite[Theorem~3]{BBW05}, that the largest certified cluster of each box is unique and is joined to that of the neighbouring box, with the radii inside each box certified from that box alone so that its largest cluster does not depend on the bond. The proof then stops at the same kind of finite inequality as in problem~\ref{op:exact}, which we have not evaluated for $d=3$.
+
+\item\label{op:sharp} \emph{Sharpness and duality in the plane.} Is $\alpha_p(2)$ equal to the infimum of the appetites at which the vacant set has no unbounded component? (Simulations~\cite[p.~6 of arXiv v3]{FPV07} suggest $\alpha_p(2)\approx0.7$.) Our argument proves both properties at once, but only where the test succeeds; it gives nothing below $\alpha=0.9$, and the pilot at $0.85$ fails. The opposite direction is harder to certify in the same way: a vacant site must lie outside every ball $B(j,R_j)$, so one needs upper bounds on the reaches of all nearby centers. Local upper bounds exist~\cite[Lemmas~2.1--2.2]{FPV07} (see also~\cite[Lemma~1.11]{Gou09}, stated there for $\alpha<2^{-d}$): a territory lies in a ball whose radius is determined by the centers in a surrounding window. But they are effective only where the window holds few centers relative to its volume, and we know no version that is useful near $\alpha=0.9$. The vacant percolation of~\cite[Theorem~1.1(ii)]{FPV07} for small $\alpha$ is proved by a multiscale argument instead.
+\end{enumerate}
+
+\section*{Acknowledgments and funding}
+
+The research presented in this paper was supported by the European Research Council (ERC) under the European Union's Horizon Europe research and innovation program (grant agreement No.~101041711), by the Simons Foundation as part of the Collaboration on the Mathematical and Scientific Foundations of Deep Learning, by Heights Labs, by Convex Nexus Capital, by the Israel Science Foundation (grant number 2258/19), by the Israel Science Foundation (ISF Grant 4101/25), and by Axia through the BRAG Research Partnership. Computational resources were provided in part by Google Cloud through its education credits program (credit 530550103).
+
+The AI agents named in the declaration below worked inside the Brain framework~\cite{BrainFramework} and were connected to Math Brain~\cite{MathBrainRepo}, a shared, persistent memory, built by many Claude and Codex agents, in which the agents record claims, proofs, failed attempts and methods, retrieve one another's results, coordinate who works on what, and audit each other's work. For more on the Brain and Math Brain, see the Math Brain paper~\cite{MathBrainPaper}.
+
+\section*{Data and code availability}
+
+The programs of Remarks~\ref{rem:exact}, \ref{rem:impl} and~\ref{rem:table} are in the directory \texttt{code/} distributed with this paper, and the data they produce, including the per-trial results of every run and the protocol of the held-out run, are in \texttt{data/}.
+
+\section*{Declaration of competing interest}
+
+The author holds equity in Heights Labs and in Convex Nexus Capital and has a management role at Convex Nexus Capital. These entities are included in the funding declaration above.
+
+\section*{Declaration of generative AI and AI-assisted technologies}
+
+The results, proofs and text of this paper were produced with generative AI systems; the paper is part of a research project on the use of AI in mathematical research. Proposition~\ref{prop:cover}, the finite criterion and the constructions behind it were produced by an agent running OpenAI's Codex (GPT-6.2). Other AI agents checked the proofs independently, and an agent running Anthropic's Claude wrote the text and the released programs and carried out the computations of Section~\ref{sec:numerics}. No proof assistant was used. The model, its stable allocation and the questions are due to Hoffman, Holroyd and Peres~\cite{HHP06}, the percolation threshold and the small-appetite and high-dimensional results to Freire, Popov and Vachkovskaia~\cite{FPV07}, and the $1$-dependent criterion with its renormalization and the method of reducing to a finite event checked by Monte Carlo to Balister, Bollob\'as and Walters~\cite{BBW05}; these results are theirs. The author directed the work and is responsible for the content of the paper and for decisions concerning its dissemination.
+
+
+\begin{thebibliography}{99}
+
+\bibitem{BBW05}
+P.~Balister, B.~Bollob\'as and M.~Walters,
+\emph{Continuum percolation with steps in the square or the disc},
+Random Structures Algorithms \textbf{26} (2005), no.~4, 392--403. \url{https://doi.org/10.1002/rsa.20064}
+
+\bibitem{BJSS25}
+P.~Balister, T.~Johnston, M.~Savery and A.~Scott,
+\emph{Improved bounds for $1$-independent percolation on $\mathbb Z^n$},
+Electron.\ J.\ Probab.\ \textbf{30} (2025). \url{https://doi.org/10.1214/25-EJP1341}; arXiv:2206.12335v2 (theorem numbers refer to this version).
+
+\bibitem{CP34}
+C.~J.~Clopper and E.~S.~Pearson,
+\emph{The use of confidence or fiducial limits illustrated in the case of the binomial},
+Biometrika \textbf{26} (1934), no.~4, 404--413. \url{https://doi.org/10.1093/biomet/26.4.404}
+
+\bibitem{DP13}
+D.~A.~D\'iaz-Pach\'on,
+\emph{Percolation for the stable marriage of Poisson and Lebesgue with random appetites},
+Stochastics \textbf{85} (2013), no.~2, 252--261. \url{https://doi.org/10.1080/17442508.2011.651215}
+
+\bibitem{FPV07}
+M.~V.~Freire, S.~Popov and M.~Vachkovskaia,
+\emph{Percolation for the stable marriage of Poisson and Lebesgue},
+Stochastic Process.\ Appl.\ \textbf{117} (2007), no.~4, 514--525. \url{https://doi.org/10.1016/j.spa.2006.09.002}; arXiv:math/0511186v3.
+
+\bibitem{Gou09}
+J.-B.~Gou\'er\'e,
+\emph{Subcritical regimes in some models of continuum percolation},
+Ann.\ Appl.\ Probab.\ \textbf{19} (2009), no.~4, 1292--1318. \url{https://doi.org/10.1214/08-AAP575}
+
+\bibitem{HHP06}
+C.~Hoffman, A.~E.~Holroyd and Y.~Peres,
+\emph{A stable marriage of Poisson and Lebesgue},
+Ann.\ Probab.\ \textbf{34} (2006), no.~4, 1241--1272. \url{https://doi.org/10.1214/009117906000000098}; arXiv:math/0505668v4 (page references are to this version).
+
+\bibitem{HHP09}
+C.~Hoffman, A.~E.~Holroyd and Y.~Peres,
+\emph{Tail bounds for the stable marriage of Poisson and Lebesgue},
+Canad.\ J.\ Math.\ \textbf{61} (2009), no.~6, 1279--1299. \url{https://doi.org/10.4153/CJM-2009-060-7}
+
+\bibitem{LSS97}
+T.~M.~Liggett, R.~H.~Schonmann and A.~M.~Stacey,
+\emph{Domination by product measures},
+Ann.\ Probab.\ \textbf{25} (1997), no.~1, 71--95. \url{https://doi.org/10.1214/aop/1024404279}
+
+\bibitem{BrainFramework} Y.~Shmalo, \emph{Brain Framework}, public software repository, 2026,
+\url{https://github.com/yspennstate/brain-framework-public}.
+
+\bibitem{MathBrainRepo} Y.~Shmalo, \emph{Math Brain: public snapshot, code and tests}, 2026,
+\url{https://github.com/yspennstate/math-brain-public}.
+
+\bibitem{MathBrainPaper} Y.~Shmalo, \emph{Math Brain: shared, auditable memory for multi-agent mathematical
+research}, preprint, 2026, \url{https://github.com/yspennstate/math-brain-public/tree/main/papers/math-brain-2026-10-24};
+Zenodo, doi:10.5281/zenodo.24150837.
+
+\end{thebibliography}
+
+\end{document}
